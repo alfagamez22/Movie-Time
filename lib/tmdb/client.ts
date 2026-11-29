@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { readTmdbCredentials, type TmdbCredentials } from './credentials';
 import { isAnimeTitle } from './anime-filter';
 import {
   isTvEntry,
@@ -159,11 +160,6 @@ export type TmdbMediaDetailsResult =
       ok: true;
     }
   | TmdbLookupFailure;
-
-interface TmdbCredentials {
-  apiKey?: string;
-  bearerToken?: string;
-}
 
 interface MetadataRequestTarget {
   baseUrl: string;
@@ -356,20 +352,6 @@ const TMDB_BROWSE_SECTIONS: TmdbBrowseSectionDefinition[] = [
     type: 'movie',
   },
 ];
-
-function readTmdbCredentials(): TmdbCredentials | null {
-  const bearerToken = process.env.TMDB_API_TOKEN?.trim();
-  const apiKey = process.env.TMDB_API_KEY?.trim();
-
-  if (!bearerToken && !apiKey) {
-    return null;
-  }
-
-  return {
-    apiKey,
-    bearerToken,
-  };
-}
 
 export function isTmdbReadAccessConfigured(): boolean {
   return Boolean(readTmdbCredentials());

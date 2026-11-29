@@ -1,3 +1,4 @@
+import { readEnv } from '@/lib/env';
 import type { Bucket, Cluster, Collection, Scope } from 'couchbase';
 
 type CouchbaseState = typeof globalThis & {
@@ -7,17 +8,14 @@ type CouchbaseState = typeof globalThis & {
 const globalState = globalThis as CouchbaseState;
 
 function requiredEnvironment(name: string): string {
-  const value = process.env[name]?.trim();
+  // readEnv strips the literal quotes Vercel/Netlify keep from pasted .env lines.
+  const value = readEnv(name);
   if (!value) throw new Error(`${name} is not configured.`);
-  // Vercel's variable editor treats pasted .env quotes as literal characters.
-  if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
-    return value.slice(1, -1);
-  }
   return value;
 }
 
 function optionalEnvironment(name: string, fallback: string): string {
-  return process.env[name]?.trim() ? requiredEnvironment(name) : fallback;
+  return readEnv(name) ?? fallback;
 }
 
 export async function getCouchbase() {
