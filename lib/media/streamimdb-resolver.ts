@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { readTmdbCredentials } from '@/lib/tmdb/credentials';
+
 const TMDB_API_BASE_URL = process.env.TMDB_API_BASE_URL?.trim() || 'https://api.themoviedb.org/3';
 
 interface TmdbImdbResponse {
@@ -11,8 +13,7 @@ function buildTmdbUrl(tmdbId: string, type: string): string {
 }
 
 function buildTmdbHeaders(): HeadersInit {
-  const bearerToken = process.env.TMDB_API_TOKEN?.trim();
-  const apiKey = process.env.TMDB_API_KEY?.trim();
+  const { bearerToken, apiKey } = readTmdbCredentials() ?? {};
 
   const headers: Record<string, string> = {
     Accept: 'application/json',
@@ -28,8 +29,7 @@ function buildTmdbHeaders(): HeadersInit {
 }
 
 function buildTmdbQueryParams(): string {
-  const apiKey = process.env.TMDB_API_KEY?.trim();
-  const bearerToken = process.env.TMDB_API_TOKEN?.trim();
+  const { bearerToken, apiKey } = readTmdbCredentials() ?? {};
   const params = new URLSearchParams();
 
   if (!bearerToken && apiKey) {
